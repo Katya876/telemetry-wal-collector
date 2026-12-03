@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Телеметрия: 10 тактов",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "args": ["--ticks", "10"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Телеметрия: 2 такта (быстро)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "args": ["--ticks", "2", "--checkpoint-every", "1"],
+      "console": "integratedTerminal"
+    }
+  ]
+}

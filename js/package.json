@@ -1,0 +1,10 @@
+{
+  "name": "telemetry-wal-js",
+  "version": "1.0.0",
+  "private": true,
+  "description": "JS-часть задания: валидация скаляров и окно видимости на 3600 точек",
+  "scripts": {
+    "window": "node window.js",
+    "validate": "node validate.js"
+  }
+}

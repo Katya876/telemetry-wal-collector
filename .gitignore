@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Локальные данные, создаваемые при запуске
+data/*.db
+data/*.db-*
+data/wal.log
+data/wal.log.tmp
+data/window_snapshot.json
+data/window_js.json
+logs/
+
+# Node.js
+js/node_modules/
+
+# Файл, который изначально лежал в папке задания
+Visual Studio Code.lnk
