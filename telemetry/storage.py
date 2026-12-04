@@ -69,6 +69,18 @@ class TelemetryStore:
         self.conn.execute("PRAGMA synchronous=FULL")
         self.conn.executescript(SCHEMA)
         self.conn.commit()
+
+        # Журнал мог быть уплотнён, но id в БД уже заняты — продолжаем нумерацию
+        # с максимального существующего id, иначе INSERT OR IGNORE всё отбросит.
+        max_id = max(
+            int(
+                self.conn.execute(
+                    f"SELECT COALESCE(MAX(id), 0) FROM {table}"
+                ).fetchone()[0]
+            )
+            for table in ("readings", "trend_values", "invalid_readings")
+        )
+        self.wal.ensure_min_seq(max(self._last_applied(), max_id))
         self._buffer: list[tuple[str, str, dict[str, Any]]] = []
 
     # --- этап 1: операция попадает в буфер и затем в WAL ---

@@ -28,6 +28,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--snapshot", type=Path, default=BASE_DIR / "data" / "window_snapshot.json"
     )
+    parser.add_argument("--interval", type=float, default=1.0, help="секунд между тактами (по умолчанию 1)")
+    parser.add_argument("--fast", action="store_true", help="не выдерживать паузу между тактами")
     parser.add_argument("--quiet", action="store_true", help="не печатать статистику по тактам")
     return parser.parse_args(argv)
 
@@ -44,6 +46,8 @@ async def amain(args: argparse.Namespace) -> None:
             checkpoint_every=args.checkpoint_every,
             snapshot_path=args.snapshot,
             verbose=not args.quiet,
+            interval=args.interval,
+            pace=not args.fast,
         )
         await engine.run(ticks=args.ticks, duration=args.duration)
         if not args.quiet:

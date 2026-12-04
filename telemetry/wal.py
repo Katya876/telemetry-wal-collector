@@ -37,6 +37,11 @@ class WalJournal:
     def last_seq(self) -> int:
         return self._seq
 
+    def ensure_min_seq(self, value: int) -> None:
+        """Продолжить нумерацию после уже применённых записей из прошлых запусков."""
+        if value > self._seq:
+            self._seq = value
+
     def read_all(self) -> list[WalRecord]:
         """Читает журнал; битая/неполная последняя строка игнорируется."""
         records: list[WalRecord] = []

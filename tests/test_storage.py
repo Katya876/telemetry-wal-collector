@@ -71,6 +71,21 @@ class StorageTests(unittest.TestCase):
             restored.close()
         # tearDown закроет уже закрытое соединение — это безопасно для sqlite3.
 
+    def test_new_run_appends_after_previous_checkpoint(self):
+        self.store.stage_reading(sample("obj_0001", 1.0))
+        self.store.checkpoint()
+        self.store.close()
+
+        # После перезапуска WAL пуст, но id 1 уже занят в БД.
+        restarted = TelemetryStore(self.db, self.wal)
+        try:
+            restarted.stage_reading(sample("obj_0002", 2.0))
+            restarted.checkpoint()
+            self.assertEqual(restarted.stats()["readings"], 2)
+            self.assertEqual(restarted.stats()["last_wal_seq"], 2)
+        finally:
+            restarted.close()
+
     def test_unknown_wal_operation_raises(self):
         self.store.wal.append("replace", "readings", {})
         with self.assertRaises(ValueError):

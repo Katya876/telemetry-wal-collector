@@ -25,15 +25,21 @@ class TelemetryEngine:
         checkpoint_every: int = 5,
         snapshot_path: str | Path = "data/window_snapshot.json",
         verbose: bool = True,
+        interval: float = 1.0,
+        pace: bool = True,
     ) -> None:
         if checkpoint_every < 1:
             raise ValueError("checkpoint_every должен быть >= 1")
+        if interval <= 0:
+            raise ValueError("interval должен быть > 0")
         self.store = store
         self.window = window
         self.sources = sources
         self.checkpoint_every = checkpoint_every
         self.snapshot_path = Path(snapshot_path)
         self.verbose = verbose
+        self.interval = interval
+        self.pace = pace
         self.totals: dict[str, int] = {
             "ticks": 0,
             "samples": 0,
@@ -67,6 +73,7 @@ class TelemetryEngine:
             if duration is not None and time.monotonic() - started >= duration:
                 break
 
+            tick_started = time.monotonic()
             timestamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
             # Источники опрашиваются параллельно; у каждого есть своя секунда.
             batches = await asyncio.gather(
@@ -124,6 +131,12 @@ class TelemetryEngine:
                 f"трендов={trends}, WAL +{wal_appends}, "
                 f"чекпоинт={'да' if checkpointed else 'нет'}"
             )
+
+            # По условию заказчика сбор идёт раз в секунду.
+            if self.pace:
+                remaining = self.interval - (time.monotonic() - tick_started)
+                if remaining > 0:
+                    await asyncio.sleep(remaining)
             tick += 1
 
         self._log(

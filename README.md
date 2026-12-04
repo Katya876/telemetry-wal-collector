@@ -13,7 +13,7 @@ Python 3.10+, только стандартная библиотека. Граф
 | Требование | Реализация |
 | --- | --- |
 | 4 источника телеметрии | `telemetry/sources.py`, `SourceSet.create(..., count=4)` |
-| Сбор раз в секунду | `telemetry/engine.py`, один такт = одна секунда, источники опрашиваются параллельно через `asyncio.to_thread` |
+| Сбор раз в секунду | `telemetry/engine.py`: между тактами выдерживается пауза `interval=1.0` (`--fast` отключает её для быстрой проверки), источники опрашиваются параллельно через `asyncio.to_thread` |
 | Число объектов случайное, 100–600 | `TelemetrySource.generate()` → `rng.randint(100, 600)` |
 | Пул до 1000 значений на источник | `pool_size=1000`, идентификаторы `obj_0000…obj_0979` + 20 трендов |
 | Значения скалярные, бывают нули | типы `bool`, `int`, `float`; генератор выдаёт в том числе `0` и `False` |
@@ -48,7 +48,7 @@ Python 3.10+, только стандартная библиотека. Граф
 │   ├── validate.js            # JS-валидатор скаляров
 │   ├── window.js              # JS-окно на 3600 точек, читает снимок Python
 │   └── README.md
-├── tests/                     # 23 теста на unittest
+├── tests/                     # 24 теста на unittest
 ├── .vscode/                   # запуск и тесты прямо в Visual Studio Code
 └── data/                      # создаётся при запуске (БД, WAL, снимок)
 ```
@@ -99,15 +99,16 @@ Python 3.10+, только стандартная библиотека. Граф
 2. Выбрать интерпретатор Python 3.10+ (`Ctrl+Shift+P → Python: Select Interpreter`).
 3. Запустить демо: `python main.py --ticks 10`.
    Быстрый вариант: конфигурация **«Телеметрия: 2 такта (быстро)»** в `F5`.
-4. Тесты: `python -m unittest discover -s tests -v` или Test Explorer (23 теста).
+4. Тесты: `python -m unittest discover -s tests -v` или Test Explorer (24 теста).
 
 Полезные флаги:
 
 ```bash
-python main.py --ticks 2 --checkpoint-every 1    # быстрый прогон
-python main.py --duration 5 --checkpoint-every 3 # по времени
-python main.py --seed 7 --corrupt-rate 0.1      # больше невалидных значений
-python demo_wal_recovery.py                     # показать восстановление WAL
+python main.py --ticks 10                       # 10 секунд, пауза 1 сек между тактами
+python main.py --ticks 2 --checkpoint-every 1 --fast  # мгновенный прогон
+python main.py --duration 5 --checkpoint-every 3      # по времени
+python main.py --seed 7 --corrupt-rate 0.1            # больше невалидных значений
+python demo_wal_recovery.py                          # показать восстановление WAL
 ```
 
 ### JavaScript-часть

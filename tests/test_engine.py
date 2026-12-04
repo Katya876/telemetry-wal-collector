@@ -24,6 +24,7 @@ class EngineTests(unittest.TestCase):
                 checkpoint_every=1,
                 snapshot_path=root / "snapshot.json",
                 verbose=False,
+                pace=False,
             )
             try:
                 stats = asyncio.run(engine.run(ticks=2))
@@ -55,6 +56,7 @@ class EngineTests(unittest.TestCase):
                 WindowManager(TRENDS),
                 SourceSet.create(TRENDS, seed=1),
                 verbose=False,
+                pace=False,
             )
             try:
                 stats = asyncio.run(engine.run(ticks=0))
